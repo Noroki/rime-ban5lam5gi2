@@ -1,0 +1,402 @@
+# Rime schema
+# encoding: utf-8
+#
+# Special thanks to schema `blg_taigi`(阿托 <a-thok@outlook.com>)
+
+schema:
+  schema_id: ban5lam5gi2
+  name: 臺灣閩南語
+  version: "2026.12.28"
+  author:
+    - Noroki <kokoromimin@gmail.com>
+  description: |
+    臺灣閩南語輸入方案
+  dependencies:
+    - luna_pinyin
+    - jyut6ping3
+    - hak3ga1
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+  - name: simplification
+    states: [ 漢字, 汉字 ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+    - affix_segmentor@cantonese_reverse_lookup
+    - affix_segmentor@pinyin_reverse_lookup
+    - affix_segmentor@hakka_reverse_lookup
+  translators:
+    - echo_translator
+    - punct_translator
+    - r10n_translator
+    - reverse_lookup_translator@cantonese_reverse_lookup
+    - reverse_lookup_translator@pinyin_reverse_lookup
+    - reverse_lookup_translator@hakka_reverse_lookup
+  filters:
+    - simplifier
+    - uniquifier
+
+menu:
+  page_size: 9
+
+speller:
+  alphabet: 'zyxwvutsrqponmlkjihgfedcba;'
+  initials: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    # === 共用：簡拼 ===
+    - abbrev/^([ptkbgmlschj]h?).+$/$1/
+
+    # === sutian.moe（標準臺羅）===
+    - derive/uih/ueh/
+    - derive/^mue/mui/
+
+    # === a-thok（banlam.dict.yaml 泛閩南語轉寫；一對多者皆派生）===
+    - derive/^c/ts/
+    - derive/Ia/io/
+    - derive/ee/e/
+    - derive/^HIR/hir/
+    - derive/IR/ir/
+    - derive/ir/u/
+    - derive/ir/i/
+    - derive/ur/u/
+    - derive/er([^eptkmng]*)(h?)$/ue$1$2/   # 偏漳腔，過讀 kue
+    - derive/er([^eptkmng]*)(h?)$/e$1$2/    # 偏漳／混合腔，尾讀 be、伙讀 he
+    - derive/Er/e/
+    - derive/Er/er/        # 鹿港
+    - derive/ere/e/        # 偏漳腔，雞讀 ke
+    - derive/ere/ue/       # 偏泉／混合腔，街讀 kue、濟讀 tsue
+    - derive/uIn?n?/ng/
+    - derive/uAinn/uan/
+    - derive/oO/o/         # 多 toO1 → to、道 toO6 → to
+    - derive/oO/oo/        # 陀 toO5 → too、島 toO2 → too
+    - derive/iO/oo/
+    - derive/iO/au/        # 扣 khiO3 → khau、鄒 ciO1 → tsau
+    - derive/IO/io/        # 侯韻文讀特字
+    - derive/U/u/
+    - derive/aInn/ing/
+    - derive/^ngaI/ging/
+    - derive/aI/ai/
+    - derive/ern/in/
+    - derive/ern(\d?\s?)/un$1/
+    - derive/ern/irn/
+    - derive/erm/im/
+
+    # === 共用：oo 韻、無調派生、第五調雙寫與聲調字母 ===
+
+    # 無調 oo 韻的唯一輸入是 ow
+    - derive/oo/ow/
+
+    # 第 0（輕聲）、1、4 調可無調輸入；先做，之後擦掉無調 oo
+    - derive/^([a-z]+)[014]$/$1/
+
+    # ignore tones
+    - derive/^([a-z]+)[235678]$/$1/
+
+    # 擦掉無調 oo，避免 hoo 與第五調雙寫撞碼
+    - erase/^([a-z]*)oo$/
+
+    # 第 5 調雙寫別名
+    # oo 韻先轉成 ow5，再雙寫成 oow：hoo5 → how5 → hoow
+    - derive/^([a-z]*)ow5$/$1oow/
+    # 單 o 韻：ho5 → hoo
+    - derive/^([b-vx-z]*?)o([b-np-vx-z]*)5$/$1oo$2/
+    # a 韻：ha5 → haa
+    - derive/^([a-vx-z]*a)([a-vx-z]*)5$/$1a$2/
+    # e 韻：he5 → hee
+    - derive/^([b-np-vx-z]*?)e([b-np-vx-z]*)5$/$1ee$2/
+    # i/u 韻：si5 → sii、su5 → suu
+    - derive/^([b-df-np-vx-z]*)([iu])([b-df-hj-np-tvx-z]*)5$/$1$2$2$3/
+    # ng 韻：ng5 → nng、mng5 → mnng
+    - derive/^([b-df-hj-np-tvx-z]*n)(g)5$/$1n$2/
+    # m 韻：m5 → mm
+    - derive/^([b-df-hj-np-tvx-z]*)m5$/$1mm/
+
+    # 台灣 6、7 調合併：6 調字多一個 7 調入口（kinr、kinx 都打到近）
+    - derive/6/7/
+
+    # 聲調字母：2→s、3→f、6→r、7→x、8→j
+    - derive/2/s/
+    - derive/3/f/
+    - derive/6/r/
+    - derive/7/x/
+    - derive/8/j/
+
+    # 擦掉 oo 韻的字母聲調變體，讓 oo 韻聲調只能走 ow
+    # 例如 hoos/hoof/hoor/hoox/hooj 擦掉，保留 hows/howf/howr/howx/howj
+    - erase/^([a-z]*)oo[sfrxj]$/
+
+translator:
+  dictionary: ban5lam5gi2
+  spelling_hints: 12
+  always_show_comments: true
+  preedit_format:
+    # 第五調 oo 韻：hoow → hôo
+    - 'xform oow ôo'
+    # 第五調單 o：hoo → hô
+    - 'xform oo ô'
+    # 無調 oo：how → hoo
+    - 'xform ow oo'
+
+    # s：第 2 調，銳音符
+    - 'xform a([iueo])(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) á$1$2'
+    - 'xform e([iueo])(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) é$1$2'
+    - 'xform o([iueo])(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) ó$1$2'
+    - 'xform a(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) á$1'
+    - 'xform e(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) é$1'
+    - 'xform i(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) í$1'
+    - 'xform u(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) ú$1'
+    - 'xform o(r?m?n*h?g?p?t?k?)s(?=$|[^a-z]) ó$1'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)ms(?=$|[^a-z]) $1$2ḿ'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)ngs(?=$|[^a-z]) $1$2ńg'
+
+    # f：第 3 調，重音符
+    - 'xform a([iueo])(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) à$1$2'
+    - 'xform e([iueo])(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) è$1$2'
+    - 'xform o([iueo])(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) ò$1$2'
+    - 'xform a(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) à$1'
+    - 'xform e(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) è$1'
+    - 'xform i(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) ì$1'
+    - 'xform u(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) ù$1'
+    - 'xform o(r?m?n*h?g?p?t?k?)f(?=$|[^a-z]) ò$1'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)ngf(?=$|[^a-z]) $1$2ǹg'
+
+    # r：第 6 調，抑揚符
+    # r 同時是 er/ir/ur 韻尾與第 5 調雙寫，先暫存成大寫 R
+    - 'xform (^|[^a-z])((?:bee|be|ce|chee|che|chii|chi|chu|cii|ci|cuu|cu|e|gee|ge|gii|gi|hee|he|hii|hi|ii|i|jee|je|jii|ji|ke|khee|khe|khi|kii|ki|lee|le|lii|li|pee|pe|phee|phe|see|se|sii|si|suu|su|te|the|thii|thi|tii|ti|tshee|tse|tshe|tshii|tshi|tshu|tsii|tsi|tsuu|tsu))r(?=$|[^a-z]) $1$2R'
+    - 'xform (^|[^a-z])([a-z]*)a([iueo])(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ǎ$3$4'
+    - 'xform (^|[^a-z])([a-z]*)e([iueo])(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ě$3$4'
+    - 'xform (^|[^a-z])([a-z]*)o([iueo])(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ǒ$3$4'
+    - 'xform (^|[^a-z])([a-z]*)a(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ǎ$3'
+    - 'xform (^|[^a-z])([a-z]*)e(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ě$3'
+    - 'xform (^|[^a-z])([a-z]*)i(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ǐ$3'
+    - 'xform (^|[^a-z])([a-z]*)u(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ǔ$3'
+    - 'xform (^|[^a-z])([a-z]*)o(r?m?n*h?g?p?t?k?)r(?=$|[^a-z]) $1$2ǒ$3'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)ngr(?=$|[^a-z]) $1$2ňg'
+    - 'xform R r'
+
+    # x：第 7 調，長音符
+    - 'xform a([iueo])(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ā$1$2'
+    - 'xform e([iueo])(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ē$1$2'
+    - 'xform o([iueo])(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ō$1$2'
+    - 'xform a(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ā$1'
+    - 'xform e(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ē$1'
+    - 'xform i(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ī$1'
+    - 'xform u(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ū$1'
+    - 'xform o(r?m?n*h?g?p?t?k?)x(?=$|[^a-z]) ō$1'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)mx(?=$|[^a-z]) $1$2m̄'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)ngx(?=$|[^a-z]) $1$2n̄g'
+
+    # j：第 8 調，上豎線
+    - 'xform a([iueo])(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) a̍$1$2'
+    - 'xform e([iueo])(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) e̍$1$2'
+    - 'xform o([iueo])(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) o̍$1$2'
+    - 'xform a(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) a̍$1'
+    - 'xform e(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) e̍$1'
+    - 'xform i(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) i̍$1'
+    - 'xform u(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) u̍$1'
+    - 'xform o(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) o̍$1'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)mhj(?=$|[^a-z]) $1$2m̍h'
+    - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)nghj(?=$|[^a-z]) $1$2n̍gh'
+
+    # 其他第 5 調雙寫顯示
+    - 'xform aa â'
+    - 'xform ee ê'
+    - 'xform ii î'
+    - 'xform uu û'
+    - 'xform mm m̂'
+    - 'xform nng n̂g'
+
+    - 'xform y i'
+    - 'xform c ts'
+    - 'xform q h'
+
+  comment_format: &comment_format
+    - 'xform/uIn?n?/ng/'
+    - 'xform/uAinn/uan/'
+    - 'xform/aInn/ing/'
+    - 'xform/(^|\s)ngaI/$1ging/'
+    - 'xform/aI/ai/'
+    - 'xform/Ia/io/'
+    - 'xform/IO/io/'
+    - 'xform/iO/oo/'
+    - 'xform/oO/o/'
+    - 'xform/U/u/'
+    - 'xform/(^|\s)HIR/$1hir/'
+    - 'xform/IR/ir/'
+    - 'xform/uih/ueh/'
+    - 'xform/(^|\s)mue/$1mui/'
+    - 'xform/erm/im/'
+    - 'xform/erng/ing/'
+    - 'xform/(^|\s)jir/$1ji/'
+    - 'xform/(^|\s)(kh?)ern/$1$2in/'
+    - 'xform/ern/un/'
+    - 'xform/irn/in/'
+    - 'xform/ir/u/'
+    - 'xform/ere/e/'
+    - 'xform/Er/e/'
+    - 'xform/er/e/'
+    - 'xform/ee/e/'
+    - 'xform/ur/u/'
+    - 'xform/eng(\d| |$)/ing$1/'
+    - 'xform/ek(\d| |$)/ik$1/'
+    - 'xform/oa/ua/'
+    - 'xform/oe/ue/'
+    - 'xform/(^|\s)c/$1ts/'
+    # 第 2、3、5、6、7 調使用預組字元（NFC），避免 iOS 註釋字型把組合聲調符號拆開
+    - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?2/á$1$2/'
+    - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?2/ó$1$2/'
+    - 'xform/e(i|u)?(nn|ng|rn|m|n|p|t|k|h)?2/é$1$2/'
+    - 'xform/o(i|u)?(nn|ng|rn|m|n|p|t|k|h)?2/ó$1$2/'
+    - 'xform/(i|u)i(nn|ng|rn|m|n|p|t|k|h)?2/$1í$2/'
+    - 'xform/(i|u)u(nn|ng|rn|m|n|p|t|k|h)?2/$1ú$2/'
+    - 'xform/i(nn|ng|rn|m|n|p|t|k|h)?2/í$1/'
+    - 'xform/u(nn|ng|rn|m|n|p|t|k|h)?2/ú$1/'
+    - 'xform/(^|\s)([^aeiou\s]*)ng2/$1$2ńg/'
+    - 'xform/(^|\s)m2/$1ḿ/'
+    - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?3/à$1$2/'
+    - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?3/ò$1$2/'
+    - 'xform/e(i|u)?(nn|ng|rn|m|n|p|t|k|h)?3/è$1$2/'
+    - 'xform/o(i|u)?(nn|ng|rn|m|n|p|t|k|h)?3/ò$1$2/'
+    - 'xform/(i|u)i(nn|ng|rn|m|n|p|t|k|h)?3/$1ì$2/'
+    - 'xform/(i|u)u(nn|ng|rn|m|n|p|t|k|h)?3/$1ù$2/'
+    - 'xform/i(nn|ng|rn|m|n|p|t|k|h)?3/ì$1/'
+    - 'xform/u(nn|ng|rn|m|n|p|t|k|h)?3/ù$1/'
+    - 'xform/(^|\s)([^aeiou\s]*)ng3/$1$2ǹg/'
+    - 'xform/(^|\s)m3/$1m̀/'
+    - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?5/â$1$2/'
+    - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?5/ô$1$2/'
+    - 'xform/e(i|u)?(nn|ng|rn|m|n|p|t|k|h)?5/ê$1$2/'
+    - 'xform/o(i|u)?(nn|ng|rn|m|n|p|t|k|h)?5/ô$1$2/'
+    - 'xform/(i|u)i(nn|ng|rn|m|n|p|t|k|h)?5/$1î$2/'
+    - 'xform/(i|u)u(nn|ng|rn|m|n|p|t|k|h)?5/$1û$2/'
+    - 'xform/i(nn|ng|rn|m|n|p|t|k|h)?5/î$1/'
+    - 'xform/u(nn|ng|rn|m|n|p|t|k|h)?5/û$1/'
+    - 'xform/(^|\s)([^aeiou\s]*)ng5/$1$2n̂g/'
+    - 'xform/(^|\s)m5/$1m̂/'
+    - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?6/ǎ$1$2/'
+    - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?6/ǒ$1$2/'
+    - 'xform/e(i|u)?(nn|ng|rn|m|n|p|t|k|h)?6/ě$1$2/'
+    - 'xform/o(i|u)?(nn|ng|rn|m|n|p|t|k|h)?6/ǒ$1$2/'
+    - 'xform/(i|u)i(nn|ng|rn|m|n|p|t|k|h)?6/$1ǐ$2/'
+    - 'xform/(i|u)u(nn|ng|rn|m|n|p|t|k|h)?6/$1ǔ$2/'
+    - 'xform/i(nn|ng|rn|m|n|p|t|k|h)?6/ǐ$1/'
+    - 'xform/u(nn|ng|rn|m|n|p|t|k|h)?6/ǔ$1/'
+    - 'xform/(^|\s)([^aeiou\s]*)ng6/$1$2ňg/'
+    - 'xform/(^|\s)m6/$1m̌/'
+    - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?7/ā$1$2/'
+    - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?7/ō$1$2/'
+    - 'xform/e(i|u)?(nn|ng|rn|m|n|p|t|k|h)?7/ē$1$2/'
+    - 'xform/o(i|u)?(nn|ng|rn|m|n|p|t|k|h)?7/ō$1$2/'
+    - 'xform/(i|u)i(nn|ng|rn|m|n|p|t|k|h)?7/$1ī$2/'
+    - 'xform/(i|u)u(nn|ng|rn|m|n|p|t|k|h)?7/$1ū$2/'
+    - 'xform/i(nn|ng|rn|m|n|p|t|k|h)?7/ī$1/'
+    - 'xform/u(nn|ng|rn|m|n|p|t|k|h)?7/ū$1/'
+    - 'xform/(^|\s)([^aeiou\s]*)ng7/$1$2n̄g/'
+    - 'xform/(^|\s)m7/$1m̄/'
+    - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?8/a̍$1$2/'
+    - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?8/o̍$1$2/'
+    - 'xform/([eo])(i|u)?(nn|ng|rn|m|n|p|t|k|h)?8/$1̍$2$3/'
+    - 'xform/(i|u)([iu])(nn|ng|rn|m|n|p|t|k|h)?8/$1$2̍$3/'
+    - 'xform/([iu])(nn|ng|rn|m|n|p|t|k|h)?8/$1̍$2/'
+    - 'xform/(^|\s)([^aeiou\s]*)n(g)8/$1$2n̍$3/'
+    - 'xform/(^|\s)(m)8/$1$2̍/'
+    - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?9/a̋$1$2/'
+    - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?9/ő$1$2/'
+    - 'xform/([eo])(i|u)?(nn|ng|rn|m|n|p|t|k|h)?9/$1̋$2$3/'
+    - 'xform/(i|u)([iu])(nn|ng|rn|m|n|p|t|k|h)?9/$1$2̋$3/'
+    - 'xform/([iu])(nn|ng|rn|m|n|p|t|k|h)?9/$1̋$2/'
+    - 'xform/(^|\s)([^aeiou\s]*)n(g)9/$1$2n̋$3/'
+    - 'xform/(^|\s)(m)9/$1$2̋/'
+    - 'xform/([a-z])(nn|ng|rn|m|n|p|t|k|h)?[14]/$1$2/'
+    # 輕聲 0 顯示為臺羅前置雙連字符：neh0 → --neh
+    - 'xform/(^| )([a-z]+)0(?=$| )/$1--$2/'
+
+    # 反查註釋去重（使用字面空白，避免 boost::regex 位元組模式誤切 UTF-8）
+    - 'xform/(?:(?<=^)|(?<= ))([^ ]+)(?=(?: +[^ ]+)* +\1(?: |$)) *//'
+
+    # always display comment with zero-width character
+    - "xform/$/\u200b/"
+
+pinyin_reverse_lookup:
+  tag: pinyin_lookup
+  dictionary: luna_pinyin
+  prefix: "yf"
+  suffix: ";"
+  tips: 〔Mandarin〕
+  preedit_format:
+    - xform/^yf//
+  comment_format: *comment_format
+
+cantonese_reverse_lookup:
+  tag: cantonese_lookup
+  dictionary: jyut6ping3
+  prefix: "r"
+  suffix: ";"
+  tips: 〔Cantonese〕
+  preedit_format:
+    - xform/^r//
+  comment_format: *comment_format
+
+hakka_reverse_lookup:
+  tag: hakka_lookup
+  dictionary: hak3ga1
+  prefix: "yq"
+  suffix: ";"
+  tips: 〔Hakka〕
+  preedit_format:
+    - xform/^yq//
+  comment_format: *comment_format
+
+punctuator:
+  import_preset: default
+
+key_binder:
+  import_preset: default
+  bindings:
+    - { when: paging, accept: minus, send: Page_Up }
+
+recognizer:
+  import_preset: default
+  patterns:
+    pinyin_lookup: "^yf[a-z]*;?$"
+    cantonese_lookup: "^r[a-z]*;?$"
+    hakka_lookup: "^yq[a-z]*;?$"
+
+style:
+  display_tray_icon: false
+  font_face: "Microsoft Jhenghei"
+  comment_font_face: "Segoe UI"
+  fullscreen: false
+  horizontal: false
+  inline_preedit: false
+  layout:
+    border_width: 3
+    candidate_spacing: 5
+    hilite_padding: 2
+    hilite_spacing: 4
+    margin_x: 12
+    margin_y: 6
+    min_height: 0
+    min_width: 160
+    round_corner: 4
+    spacing: 10
