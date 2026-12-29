@@ -134,7 +134,8 @@ speller:
     # 台灣 6、7 調合併：6 調字多一個 7 調入口（kinr、kinx 都打到近）
     - derive/6/7/
 
-    # 聲調字母：2→s、3→f、6→r、7→x、8→j
+    # 聲調字母：0→z、2→s、3→f、6→r、7→x、8→j
+    - derive/0/z/
     - derive/2/s/
     - derive/3/f/
     - derive/6/r/
@@ -142,8 +143,8 @@ speller:
     - derive/8/j/
 
     # 擦掉 oo 韻的字母聲調變體，讓 oo 韻聲調只能走 ow
-    # 例如 hoos/hoof/hoor/hoox/hooj 擦掉，保留 hows/howf/howr/howx/howj
-    - erase/^([a-z]*)oo[sfrxj]$/
+    # 例如 hooz/hoos/hoof/hoor/hoox/hooj 擦掉，保留 howz/hows/howf/howr/howx/howj
+    - erase/^([a-z]*)oo[zsfrxj]$/
 
 translator:
   dictionary: ban5lam5gi2
@@ -217,6 +218,9 @@ translator:
     - 'xform o(r?m?n*h?g?p?t?k?)j(?=$|[^a-z]) o̍$1'
     - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)mhj(?=$|[^a-z]) $1$2m̍h'
     - 'xform (^|[^a-z])([b-df-hj-np-tv-z]*)nghj(?=$|[^a-z]) $1$2n̍gh'
+
+    # z：第 0 調（輕聲），前置雙連字符：nehz → --neh
+    - 'xform (^|[^a-z])([a-z]+)z(?=$|[^a-z]) $1--$2'
 
     # 其他第 5 調雙寫顯示
     - 'xform aa â'
