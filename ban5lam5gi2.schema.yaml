@@ -261,6 +261,7 @@ translator:
     - 'xform/ek(\d| |$)/ik$1/'
     - 'xform/oa/ua/'
     - 'xform/oe/ue/'
+    - 'xform/(^|\s)c/$1ts/'
     # 第 2、3、5、6、7 調使用預組字元（NFC），避免 iOS 註釋字型把組合聲調符號拆開
     - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?2/á$1$2/'
     - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?2/ó$1$2/'
