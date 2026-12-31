@@ -68,10 +68,8 @@ speller:
 
     # === sutian.moe（標準臺羅）===
     - derive/uih/ueh/
-    - derive/^mue/mui/
 
     # === a-thok（banlam.dict.yaml 泛閩南語轉寫；一對多者皆派生）===
-    - derive/^c/ts/
     - derive/Ia/io/
     - derive/ee/e/
     - derive/^HIR/hir/
@@ -231,7 +229,6 @@ translator:
     - 'xform nng n̂g'
 
     - 'xform y i'
-    - 'xform c ts'
     - 'xform q h'
 
   comment_format: &comment_format
@@ -248,7 +245,6 @@ translator:
     - 'xform/(^|\s)HIR/$1hir/'
     - 'xform/IR/ir/'
     - 'xform/uih/ueh/'
-    - 'xform/(^|\s)mue/$1mui/'
     - 'xform/erm/im/'
     - 'xform/erng/ing/'
     - 'xform/(^|\s)jir/$1ji/'
@@ -265,7 +261,6 @@ translator:
     - 'xform/ek(\d| |$)/ik$1/'
     - 'xform/oa/ua/'
     - 'xform/oe/ue/'
-    - 'xform/(^|\s)c/$1ts/'
     # 第 2、3、5、6、7 調使用預組字元（NFC），避免 iOS 註釋字型把組合聲調符號拆開
     - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?2/á$1$2/'
     - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?2/ó$1$2/'
