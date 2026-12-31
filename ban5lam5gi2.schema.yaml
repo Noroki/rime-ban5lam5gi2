@@ -70,6 +70,7 @@ speller:
     - derive/uih/ueh/
 
     # === a-thok（banlam.dict.yaml 泛閩南語轉寫；一對多者皆派生）===
+    - derive/^c/ts/
     - derive/Ia/io/
     - derive/ee/e/
     - derive/^HIR/hir/
