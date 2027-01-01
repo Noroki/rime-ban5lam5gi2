@@ -69,37 +69,6 @@ speller:
     # === sutian.moe（標準臺羅）===
     - derive/uih/ueh/
 
-    # === a-thok（banlam.dict.yaml 泛閩南語轉寫；一對多者皆派生）===
-    - derive/^c/ts/
-    - derive/Ia/io/
-    - derive/ee/e/
-    - derive/^HIR/hir/
-    - derive/IR/ir/
-    - derive/ir/u/
-    - derive/ir/i/
-    - derive/ur/u/
-    - derive/er([^eptkmng]*)(h?)$/ue$1$2/   # 偏漳腔，過讀 kue
-    - derive/er([^eptkmng]*)(h?)$/e$1$2/    # 偏漳／混合腔，尾讀 be、伙讀 he
-    - derive/Er/e/
-    - derive/Er/er/        # 鹿港
-    - derive/ere/e/        # 偏漳腔，雞讀 ke
-    - derive/ere/ue/       # 偏泉／混合腔，街讀 kue、濟讀 tsue
-    - derive/uIn?n?/ng/
-    - derive/uAinn/uan/
-    - derive/oO/o/         # 多 toO1 → to、道 toO6 → to
-    - derive/oO/oo/        # 陀 toO5 → too、島 toO2 → too
-    - derive/iO/oo/
-    - derive/iO/au/        # 扣 khiO3 → khau、鄒 ciO1 → tsau
-    - derive/IO/io/        # 侯韻文讀特字
-    - derive/U/u/
-    - derive/aInn/ing/
-    - derive/^ngaI/ging/
-    - derive/aI/ai/
-    - derive/ern/in/
-    - derive/ern(\d?\s?)/un$1/
-    - derive/ern/irn/
-    - derive/erm/im/
-
     # === 共用：oo 韻、無調派生、第五調雙寫與聲調字母 ===
 
     # 無調 oo 韻的唯一輸入是 ow
@@ -233,36 +202,7 @@ translator:
     - 'xform q h'
 
   comment_format: &comment_format
-    - 'xform/uIn?n?/ng/'
-    - 'xform/uAinn/uan/'
-    - 'xform/aInn/ing/'
-    - 'xform/(^|\s)ngaI/$1ging/'
-    - 'xform/aI/ai/'
-    - 'xform/Ia/io/'
-    - 'xform/IO/io/'
-    - 'xform/iO/oo/'
-    - 'xform/oO/o/'
-    - 'xform/U/u/'
-    - 'xform/(^|\s)HIR/$1hir/'
-    - 'xform/IR/ir/'
     - 'xform/uih/ueh/'
-    - 'xform/erm/im/'
-    - 'xform/erng/ing/'
-    - 'xform/(^|\s)jir/$1ji/'
-    - 'xform/(^|\s)(kh?)ern/$1$2in/'
-    - 'xform/ern/un/'
-    - 'xform/irn/in/'
-    - 'xform/ir/u/'
-    - 'xform/ere/e/'
-    - 'xform/Er/e/'
-    - 'xform/er/e/'
-    - 'xform/ee/e/'
-    - 'xform/ur/u/'
-    - 'xform/eng(\d| |$)/ing$1/'
-    - 'xform/ek(\d| |$)/ik$1/'
-    - 'xform/oa/ua/'
-    - 'xform/oe/ue/'
-    - 'xform/(^|\s)c/$1ts/'
     # 第 2、3、5、6、7 調使用預組字元（NFC），避免 iOS 註釋字型把組合聲調符號拆開
     - 'xform/a(i|u)?(nn|ng|rn|m|n|p|t|k|h)?2/á$1$2/'
     - 'xform/o(o)(nn|ng|rn|m|n|p|t|k|h)?2/ó$1$2/'
