@@ -9,7 +9,7 @@ version: "2026.12.28"
 sort: by_weight
 use_preset_vocabulary: false
 import_tables:
-  - banlam_tl
+  - banlam.tl
 ...
 
 一	tsit8	100
